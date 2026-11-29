@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <title>Elden Ring - Oyunlog</title>
+  <title id="sayfa-basligi">Oyun Detayı - Oyunlog</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -30,59 +30,37 @@
 </header>
 
 <div class="icerik">
-  
   <div class="oyun-detay-kapsayici">
     <div class="detay-sol">
-      <img src="img/elden-ring.jpg" alt="Elden Ring" class="detay-kapak">
-      
+      <img id="oyun-kapak" src="" alt="" class="detay-kapak">
       <div class="kullanici-aksiyonlari">
         <label for="durum-sec">Kütüphane Durumu:</label>
         <select id="durum-sec" class="sirala-select">
-          <option value="oynandi">Tamamlandı</option>
-          <option value="oynaniyor" selected>Oynanıyor</option>
+          <option value="tamamlandi">Tamamlandı</option>
+          <option value="oynaniyor">Oynanıyor</option>
           <option value="planlaniyor">Planlanıyor</option>
         </select>
-
-        <div class="puanlama-kutusu">
-          <label>Puan Ver:</label>
-          <select class="sirala-select">
-            <option value="5">★ 5 - Mükemmel</option>
-            <option value="4">★ 4 - Çok İyi</option>
-            <option value="3">★ 3 - Ortalama</option>
-            <option value="2">★ 2 - Kötü</option>
-            <option value="1">★ 1 - Çok Kötü</option>
-          </select>
-        </div>
       </div>
     </div>
 
     <div class="detay-sag">
-      <h1>Elden Ring</h1>
-      <p class="oyun-meta"><strong>Çıkış Yılı:</strong> 2022 | <strong>Geliştirici:</strong> FromSoftware | <strong>Tür:</strong> Action RPG</p>
+      <h1 id="oyun-baslik">Yükleniyor...</h1>
+      <p id="oyun-meta" class="oyun-meta"></p>
       
       <div class="genel-puan-rozeti">
-        <span>Genel Puan: <strong>4.5 / 5</strong></span>
+        <span>Genel Puan: <strong id="oyun-puan">-</strong></span>
       </div>
 
       <h3>Oyun Hakkında</h3>
-      <p class="oyun-aciklama">
-        Elden Ring, FromSoftware tarafından geliştirilen ve Bandai Namco Entertainment tarafından yayınlanan bir aksiyon rol yapma oyunudur. Oyun dünyası George R. R. Martin katkılarıyla tasarlanmış olup geniş bir açık dünya sunar.
-      </p>
-
-      <h3>Kullanıcı Yorumları</h3>
-      <div class="yorum-kutusu">
-        <div class="yorum">
-          <strong>Ahmet:</strong> "Bu oyunu seviyorum!"
-        </div>
-      </div>
+      <p id="oyun-aciklama" class="oyun-aciklama"></p>
     </div>
   </div>
-
 </div>
 
 <footer>
   Oyunlog
 </footer>
 
+<script src="app.js"></script>
 </body>
 </html>

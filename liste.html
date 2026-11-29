@@ -13,6 +13,7 @@
     <a href="index.html">Ana Sayfa</a>
     <a href="game.html">Oyunlar</a>
     <a href="liste.html">Listem</a>
+    <a href="profil.html">Profil</a>
   </div>
 
   <div class="header-orta">
@@ -28,63 +29,31 @@
   </div>
 </header>
 
-
 <div class="icerik">
   <h2>Oyun Kütüphanem</h2>
 
   <div class="filtre-bar">
-  
-  <div class="kategori-tablar">
-    <button class="tab-btn aktif">Tümü (4)</button>
-    <button class="tab-btn">Oynanıyor (1)</button>
-    <button class="tab-btn">Tamamlandı (2)</button>
-    <button class="tab-btn">Planlanıyor (1)</button>
+    <div class="kategori-tablar">
+      <button class="tab-btn aktif">Tümü</button>
+      <button class="tab-btn">Oynanıyor</button>
+      <button class="tab-btn">Tamamlandı</button>
+      <button class="tab-btn">Planlanıyor</button>
+    </div>
+
+    <div class="siralama-kutusu">
+      <label for="siralama">Sırala:</label>
+      <select id="siralama" class="sirala-select">
+        <option value="puan-yuksek">Puan (En Yüksek)</option>
+        <option value="puan-dusuk">Puan (En Düşük)</option>
+        <option value="isim-az">İsim (A - Z)</option>
+        <option value="isim-za">İsim (Z - A)</option>
+        <option value="durum">Duruma Göre</option>
+      </select>
+    </div>
   </div>
 
-  <div class="siralama-kutusu">
-    <label for="siralama">Sırala:</label>
-    <select id="siralama" class="sirala-select">
-      <option value="puan-yuksek">Puan (En Yüksek)</option>
-      <option value="puan-dusuk">Puan (En Düşük)</option>
-      <option value="isim-az">İsim (A - Z)</option>
-      <option value="isim-za">İsim (Z - A)</option>
-      <option value="durum">Duruma Göre</option>
-    </select>
-  </div>
-
-</div>
-  
-
-  <div class="kutuphane-izgara">
-    
-    <div class="oyun">
-      <img src="img/rdr2.jpg" alt="Red Dead Redemption 2">
-      <h3><a href="rdr2.html">Red Dead Redemption 2</a></h3>
-      <span class="durum-etiket tamamlandi">Tamamlandı</span>
-      <p>Verilen Puan: ★ 5/5</p>
-    </div>
-
-    <div class="oyun">
-      <img src="img/elden-ring.jpg" alt="Elden Ring">
-      <h3><a href="elden-ring.html">Elden Ring</a></h3>
-      <span class="durum-etiket oynaniyor">Oynanıyor</span>
-      <p>Verilen Puan: ★ 4.5/5</p>
-    </div>
-
-    <div class="oyun">
-      <img src="img/cyberpunk2077.jpg" alt="Cyberpunk 2077">
-      <h3><a href="cyberpunk2077.html">Cyberpunk 2077</a></h3>
-      <span class="durum-etiket tamamlandi">Tamamlandı</span>
-      <p>Verilen Puan: ★ 4.0/5</p>
-    </div>
-
-    <div class="oyun">
-      <img src="img/gta6.jpg" alt="Grand Theft Auto VI">
-      <h3><a href="game.html">Grand Theft Auto VI</a></h3>
-      <span class="durum-etiket planlaniyor">Planlanıyor</span>
-      <p>Verilen Puan: --</p>
-    </div>
-
+  <div id="kutuphane-izgara" class="kutuphane-izgara">
+    <!-- app.js dinamik dolduracak -->
   </div>
 </div>
 
@@ -92,5 +61,6 @@
   Oyunlog
 </footer>
 
+<script src="app.js"></script>
 </body>
 </html>
