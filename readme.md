@@ -61,4 +61,4 @@ Oyunlog, oyunları keşfetmek ve kendi oyun kütüphaneni takip etmek için haz�
 
 ## Projeyi Çalıştırma
 
-Projeyi indirip `index.html` dosyasını tarayıcıda açman yeterli. Ek bir kurulum gerekmiyor.
+Projeyi indirip `index.html` dosyasını tarayıcıda açmak yeterli. Ek bir kurulum gerekmiyor.
