@@ -5,8 +5,8 @@ Oyunlog, oyunları keşfetmek ve kendi oyun kütüphaneni takip etmek için haz�
 ## Kullanılan Teknolojiler
 
 - HTML5
-- CSS3 (Flexbox)
-- JavaScript (DOM manipülasyonu)
+- CSS3 
+- JavaScript 
 
 ## Dosya Yapısı
 
