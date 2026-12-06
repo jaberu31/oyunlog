@@ -266,13 +266,186 @@ function detaySayfasiniYukle() {
   }
 }
 
+function normalize(metin) {
+  return metin
+    .toLocaleLowerCase('tr')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ı/g, 'i');
+}
+
+function oyunEslesiyorMu(oyun, aranan) {
+  if (!aranan) return true;
+  return normalize(oyun.isim).includes(aranan);
+}
+
+let aramaMetni = '';
+let aktifDurum = 'hepsi';
+let aktifSiralama = 'puan-yuksek';
+
+function puanSayiya(oyun) {
+  const sayi = parseFloat(oyun.puan);
+  return isNaN(sayi) ? -1 : sayi; 
+}
+
+function oyunlariSirala(liste, tur) {
+  const durumSirasi = { oynaniyor: 0, tamamlandi: 1, planlaniyor: 2 };
+  const kopya = [...liste];
+  switch (tur) {
+    case 'puan-yuksek': kopya.sort((a, b) => puanSayiya(b) - puanSayiya(a)); break;
+    case 'puan-dusuk':  kopya.sort((a, b) => puanSayiya(a) - puanSayiya(b)); break;
+    case 'isim-az':     kopya.sort((a, b) => a.isim.localeCompare(b.isim, 'tr')); break;
+    case 'isim-za':     kopya.sort((a, b) => b.isim.localeCompare(a.isim, 'tr')); break;
+    case 'durum':       kopya.sort((a, b) => durumSirasi[a.durum] - durumSirasi[b.durum]); break;
+  }
+  return kopya;
+}
+
+function kutuphaneyiGuncelle() {
+  const hedef = document.getElementById('kutuphane-izgara');
+  if (!hedef) return;
+
+  let liste = tumOyunlar
+    .filter(o => o.durum)
+    .filter(o => aktifDurum === 'hepsi' || o.durum === aktifDurum)
+    .filter(o => oyunEslesiyorMu(o, aramaMetni));
+
+  liste = oyunlariSirala(liste, aktifSiralama);
+
+  if (liste.length === 0) {
+    hedef.innerHTML = '<p class="bos-mesaj">Aramanızla eşleşen oyun bulunamadı.</p>';
+    return;
+  }
+  kartlariOlustur(liste, 'kutuphane-izgara', 'kutuphane');
+}
+
+function kutuphaneFiltreleriniKur() {
+  if (!document.getElementById('kutuphane-izgara')) return;
+
+  const sekmeler = document.querySelectorAll('.tab-btn');
+  sekmeler.forEach(btn => {
+    btn.addEventListener('click', () => {
+      sekmeler.forEach(b => b.classList.remove('aktif'));
+      btn.classList.add('aktif');
+      aktifDurum = btn.dataset.durum;
+      kutuphaneyiGuncelle();
+    });
+  });
+
+  const siralamaSec = document.getElementById('siralama');
+  if (siralamaSec) {
+    aktifSiralama = siralamaSec.value;
+    siralamaSec.addEventListener('change', () => {
+      aktifSiralama = siralamaSec.value;
+      kutuphaneyiGuncelle();
+    });
+  }
+}
+
+function oyunlarSayfasiniGuncelle() {
+  const hedef = document.getElementById('tum-oyunlar-izgara');
+  if (!hedef) return;
+
+  const liste = tumOyunlar
+    .filter(o => oyunEslesiyorMu(o, aramaMetni))
+    .sort((a, b) => a.isim.localeCompare(b.isim, 'tr'));
+
+  const bilgi = document.getElementById('sonuc-bilgi');
+  const input = document.querySelector('.arama-input');
+  const ham = input ? input.value.trim() : '';
+  if (bilgi) {
+    bilgi.textContent = ham ? `"${ham}" için ${liste.length} sonuç` : `${liste.length} oyun`;
+  }
+
+  if (liste.length === 0) {
+    hedef.innerHTML = '<p class="bos-mesaj">Aramanızla eşleşen oyun bulunamadı.</p>';
+    return;
+  }
+  kartlariOlustur(liste, 'tum-oyunlar-izgara', 'genel');
+}
+
+function oyunlarSayfasiniKur() {
+  if (!document.getElementById('tum-oyunlar-izgara')) return;
+
+  const q = new URLSearchParams(window.location.search).get('q') || '';
+  const input = document.querySelector('.arama-input');
+  if (input) input.value = q;
+  aramaMetni = normalize(q.trim());
+  oyunlarSayfasiniGuncelle();
+}
+
+function aramaKutusunuKur() {
+  const input = document.querySelector('.arama-input');
+  const form = document.querySelector('.arama-formu');
+  if (!input || !form) return;
+
+  const kendiIzgarasi = !!(document.getElementById('kutuphane-izgara') ||
+                           document.getElementById('tum-oyunlar-izgara'));
+
+  const kutu = document.createElement('div');
+  kutu.className = 'arama-sonuc';
+  form.appendChild(kutu);
+
+  function guncelle() {
+    aramaMetni = normalize(input.value.trim());
+
+    if (kendiIzgarasi) {
+      kutuphaneyiGuncelle();
+      oyunlarSayfasiniGuncelle();
+      return;
+    }
+
+    kutu.innerHTML = '';
+    if (!aramaMetni) {
+      kutu.style.display = 'none';
+      return;
+    }
+
+    const sonuclar = tumOyunlar.filter(o => oyunEslesiyorMu(o, aramaMetni));
+
+    if (sonuclar.length === 0) {
+      kutu.innerHTML = '<div class="arama-bos">Sonuç bulunamadı</div>';
+    } else {
+      sonuclar.slice(0, 6).forEach(oyun => {
+        const satir = document.createElement('a');
+        satir.href = `game.html?id=${oyun.id}`;
+        satir.className = 'arama-satir';
+        satir.innerHTML = `
+          <img src="${oyun.kapak}" alt="">
+          <span>${oyun.isim}<small>${oyun.yil} · ${oyun.tur}</small></span>
+        `;
+        kutu.appendChild(satir);
+      });
+    }
+    kutu.style.display = 'block';
+  }
+
+  input.addEventListener('input', guncelle);
+
+  form.addEventListener('submit', e => {
+    if (kendiIzgarasi) e.preventDefault();
+  });
+
+  document.addEventListener('click', e => {
+    if (!form.contains(e.target)) kutu.style.display = 'none';
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Escape') kutu.style.display = 'none';
+  });
+  input.addEventListener('focus', () => {
+    if (input.value.trim() && !kendiIzgarasi) guncelle();
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   kartlariOlustur(populerOyunlar, 'populer-oyunlar', 'genel');
   kartlariOlustur(beklenenOyunlar, 'beklenen-oyunlar', 'genel');
   kartlariOlustur(favoriOyunlar, 'favori-oyunlar', 'genel');
 
-  const kutuphaneListesi = tumOyunlar.filter(o => o.durum);
-  kartlariOlustur(kutuphaneListesi, 'kutuphane-izgara', 'kutuphane');
+  kutuphaneFiltreleriniKur();
+  kutuphaneyiGuncelle();
+  oyunlarSayfasiniKur();
 
+  aramaKutusunuKur();
   detaySayfasiniYukle();
 });

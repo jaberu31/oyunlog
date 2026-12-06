@@ -350,3 +350,62 @@ footer {
   border-left: 3px solid #9a8cff;
 }
 
+
+/* ===== Hafta 6: Arama sonuçları ===== */
+.arama-formu {
+  position: relative;
+}
+
+.arama-sonuc {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background-color: #262a33;
+  border: 1px solid #333742;
+  border-radius: 4px;
+  z-index: 100;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.arama-satir {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin: 0 !important;
+  color: white;
+  border-bottom: 1px solid #333742;
+}
+
+.arama-satir:last-child {
+  border-bottom: none;
+}
+
+.arama-satir:hover {
+  background-color: #333742;
+}
+
+.arama-satir img {
+  width: 34px;
+  height: 46px;
+  object-fit: cover;
+  background-color: #4a5d8f;
+  border-radius: 2px;
+}
+
+.arama-satir small {
+  display: block;
+  color: #8a8f9d;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.arama-bos,
+.bos-mesaj {
+  color: #8a8f9d;
+  padding: 12px;
+}
