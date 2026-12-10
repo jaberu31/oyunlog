@@ -24,6 +24,7 @@
   </div>
 
   <div class="header-sag">
+    <a href="oyun-ekle.html" class="btn-ekle">+ Oyun Ekle</a>
     <a href="#" class="btn-giris">Giriş Yap</a>
     <a href="#" class="btn-kayit">Hesap Oluştur</a>
   </div>
@@ -36,10 +37,25 @@
       <div class="kullanici-aksiyonlari">
         <label for="durum-sec">Kütüphane Durumu:</label>
         <select id="durum-sec" class="sirala-select">
+          <option value="">Kütüphanede Değil</option>
           <option value="tamamlandi">Tamamlandı</option>
           <option value="oynaniyor">Oynanıyor</option>
           <option value="planlaniyor">Planlanıyor</option>
         </select>
+        <div class="puanlama-kutusu">
+          <label>Senin Puanın:</label>
+          <div id="yildizlar" class="yildizlar">
+            <button type="button" class="yildiz" data-puan="1" aria-label="1 puan">★</button>
+            <button type="button" class="yildiz" data-puan="2" aria-label="2 puan">★</button>
+            <button type="button" class="yildiz" data-puan="3" aria-label="3 puan">★</button>
+            <button type="button" class="yildiz" data-puan="4" aria-label="4 puan">★</button>
+            <button type="button" class="yildiz" data-puan="5" aria-label="5 puan">★</button>
+          </div>
+          <span id="puan-bilgi" class="puan-bilgi"></span>
+        </div>
+        <button type="button" id="favori-btn" class="favori-btn">☆ Favorilere Ekle</button>
+        <p id="aksiyon-mesaj" class="aksiyon-mesaj"></p>
+        <button type="button" id="sil-btn" class="cikar-btn" hidden>Oyunu Siteden Sil</button>
       </div>
     </div>
 

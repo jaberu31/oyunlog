@@ -175,12 +175,170 @@ const tumOyunlar = [
   }
 ];
 
+
+const KUTUPHANE_ANAHTAR = 'oyunlog_kutuphane';
+const FAVORI_ANAHTAR = 'oyunlog_favoriler';
+const PUAN_ANAHTAR = 'oyunlog_puanlar';
+const DURUM_METINLERI = {
+  tamamlandi: 'Tamamlandı',
+  oynaniyor: 'Oynanıyor',
+  planlaniyor: 'Planlanıyor'
+};
+
+function depoOku(anahtar) {
+  try {
+    const ham = localStorage.getItem(anahtar);
+    return ham ? JSON.parse(ham) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function depoYaz(anahtar, veri) {
+  try {
+    localStorage.setItem(anahtar, JSON.stringify(veri));
+    return true;
+  } catch (e) {
+    console.warn('localStorage kullanılamıyor:', e);
+    return false;
+  }
+}
+
+function kutuphaneyiOku() {
+  let kutuphane = depoOku(KUTUPHANE_ANAHTAR);
+  if (!kutuphane || typeof kutuphane !== 'object' || Array.isArray(kutuphane)) {
+    kutuphane = {};
+    tumOyunlar.forEach(o => { if (o.durum) kutuphane[o.id] = o.durum; });
+    depoYaz(KUTUPHANE_ANAHTAR, kutuphane);
+  }
+  return kutuphane;
+}
+
+function oyunDurumu(id) {
+  return kutuphaneyiOku()[id] || '';
+}
+
+function durumuKaydet(id, durum) {
+  const kutuphane = kutuphaneyiOku();
+  kutuphane[id] = durum;
+  depoYaz(KUTUPHANE_ANAHTAR, kutuphane);
+}
+
+function kutuphanedenCikar(id) {
+  const kutuphane = kutuphaneyiOku();
+  delete kutuphane[id];
+  depoYaz(KUTUPHANE_ANAHTAR, kutuphane);
+}
+
+function kutuphaneOyunlari() {
+  const kutuphane = kutuphaneyiOku();
+  return tumOyunlar
+    .filter(o => kutuphane[o.id])
+    .map(o => ({ ...o, durum: kutuphane[o.id], durumMetin: DURUM_METINLERI[kutuphane[o.id]] }));
+}
+
+function puanlariOku() {
+  const puanlar = depoOku(PUAN_ANAHTAR);
+  return puanlar && typeof puanlar === 'object' && !Array.isArray(puanlar) ? puanlar : {};
+}
+
+function kullaniciPuani(id) {
+  const p = Number(puanlariOku()[id]);
+  return p >= 1 && p <= 5 ? p : 0;
+}
+
+function puanVer(id, puan) {
+  const puanlar = puanlariOku();
+  puanlar[id] = puan;
+  depoYaz(PUAN_ANAHTAR, puanlar);
+}
+
+function puanKaldir(id) {
+  const puanlar = puanlariOku();
+  delete puanlar[id];
+  depoYaz(PUAN_ANAHTAR, puanlar);
+}
+
+function favorileriOku() {
+  let favoriler = depoOku(FAVORI_ANAHTAR);
+  if (!Array.isArray(favoriler)) {
+    favoriler = ["yakuza0", "p3r", "nier"];
+    depoYaz(FAVORI_ANAHTAR, favoriler);
+  }
+  return favoriler;
+}
+
+function favorideMi(id) {
+  return favorileriOku().includes(id);
+}
+
+function favoriDegistir(id) {
+  let favoriler = favorileriOku();
+  if (favoriler.includes(id)) {
+    favoriler = favoriler.filter(f => f !== id);
+  } else {
+    favoriler.push(id);
+  }
+  depoYaz(FAVORI_ANAHTAR, favoriler);
+  return favoriler.includes(id);
+}
+
+const OZEL_OYUN_ANAHTAR = 'oyunlog_ozel_oyunlar';
+
+const VARSAYILAN_KAPAK = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="340" height="460">' +
+  '<rect width="100%" height="100%" fill="#4a5d8f"/>' +
+  '<text x="50%" y="50%" fill="#e8eaf6" font-family="Arial" font-size="40" ' +
+  'text-anchor="middle" dominant-baseline="middle">Kapak Yok</text></svg>'
+);
+
+function kacis(metin) {
+  return String(metin)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function ozelOyunlariOku() {
+  const liste = depoOku(OZEL_OYUN_ANAHTAR);
+  if (!Array.isArray(liste)) return [];
+  return liste.filter(o => o && typeof o.id === 'string' && typeof o.isim === 'string');
+}
+
+function ozelOyunuSil(id) {
+  depoYaz(OZEL_OYUN_ANAHTAR, ozelOyunlariOku().filter(o => o.id !== id));
+  kutuphanedenCikar(id);
+  puanKaldir(id);
+  depoYaz(FAVORI_ANAHTAR, favorileriOku().filter(f => f !== id));
+}
+
+
+ozelOyunlariOku().forEach(o => {
+  tumOyunlar.push({
+    puan: 'Puanlanmadı',
+    detay: '',
+    kapak: VARSAYILAN_KAPAK,
+    yil: '',
+    gelistirici: '',
+    tur: '',
+    aciklama: '',
+    ...o,
+    ozel: true
+  });
+});
+
 const populerOyunlar = tumOyunlar.filter(o => ["gta5", "rdr2", "elden-ring", "botw", "hollow-knight", "gow", "portal2", "cyberpunk2077", "spiderman"].includes(o.id));
 const beklenenOyunlar = tumOyunlar.filter(o => ["gta6", "metro2039", "re-veronica"].includes(o.id));
-const favoriOyunlar = tumOyunlar.filter(o => ["yakuza0", "p3r", "nier"].includes(o.id));
 
 function puanGoster(oyun) {
   return oyun.puan.includes('/') ? `★ ${oyun.puan}` : oyun.puan;
+}
+
+function kartPuanMetni(oyun) {
+  const k = kullaniciPuani(oyun.id);
+  return k ? `Puanın: ★ ${k} / 5` : `Puan: ${puanGoster(oyun)}`;
 }
 
 function kartlariOlustur(liste, hedefElementId, tip) {
@@ -194,16 +352,24 @@ function kartlariOlustur(liste, hedefElementId, tip) {
 
     if (tip === 'kutuphane') {
       oyunDiv.innerHTML = `
-        <a href="game.html?id=${oyun.id}"><img src="${oyun.kapak}" alt="${oyun.isim}"></a>
-        <h3><a href="game.html?id=${oyun.id}">${oyun.isim}</a></h3>
+        <a href="game.html?id=${oyun.id}"><img src="${kacis(oyun.kapak)}" alt="${kacis(oyun.isim)}"></a>
+        <h3><a href="game.html?id=${oyun.id}">${kacis(oyun.isim)}</a></h3>
         <span class="durum-etiket ${oyun.durum}">${oyun.durumMetin}</span>
-        <p>Puan: ${puanGoster(oyun)}</p>
+        <p>${kartPuanMetni(oyun)}</p>
+        <button class="cikar-btn" data-id="${oyun.id}">Listeden Çıkar</button>
+      `;
+    } else if (tip === 'favori') {
+      oyunDiv.innerHTML = `
+        <a href="game.html?id=${oyun.id}"><img src="${kacis(oyun.kapak)}" alt="${kacis(oyun.isim)}"></a>
+        <h3><a href="game.html?id=${oyun.id}">${kacis(oyun.isim)}</a></h3>
+        <p>${kacis(oyun.detay)}</p>
+        <button class="cikar-btn" data-id="${oyun.id}">Favoriden Çıkar</button>
       `;
     } else {
       oyunDiv.innerHTML = `
-        <a href="game.html?id=${oyun.id}"><img src="${oyun.kapak}" alt="${oyun.isim}"></a>
-        <h3><a href="game.html?id=${oyun.id}">${oyun.isim}</a></h3>
-        <p>${oyun.detay}</p>
+        <a href="game.html?id=${oyun.id}"><img src="${kacis(oyun.kapak)}" alt="${kacis(oyun.isim)}"></a>
+        <h3><a href="game.html?id=${oyun.id}">${kacis(oyun.isim)}</a></h3>
+        <p>${kacis(oyun.detay)}</p>
       `;
     }
     hedef.appendChild(oyunDiv);
@@ -249,21 +415,226 @@ function detaySayfasiniYukle() {
 
   const metaEl = document.getElementById('oyun-meta');
   if (metaEl) {
-    metaEl.innerHTML = `<strong>Çıkış Yılı:</strong> ${secilenOyun.yil} | <strong>Geliştirici:</strong> ${secilenOyun.gelistirici} | <strong>Tür:</strong> ${secilenOyun.tur}`;
+    metaEl.innerHTML = `<strong>Çıkış Yılı:</strong> ${secilenOyun.yil} | <strong>Geliştirici:</strong> ${kacis(secilenOyun.gelistirici)} | <strong>Tür:</strong> ${kacis(secilenOyun.tur)}`;
   }
 
   const durumSec = document.getElementById('durum-sec');
-  if (durumSec) {
-    if (!secilenOyun.durum) {
-      const secenek = document.createElement('option');
-      secenek.value = '';
-      secenek.textContent = 'Kütüphanede Değil';
-      durumSec.prepend(secenek);
-      durumSec.value = '';
-    } else {
-      durumSec.value = secilenOyun.durum;
-    }
+  const mesajEl = document.getElementById('aksiyon-mesaj');
+  const favoriBtn = document.getElementById('favori-btn');
+
+  function mesajGoster(metin) {
+    if (mesajEl) mesajEl.textContent = metin;
   }
+
+  if (durumSec) {
+    durumSec.value = oyunDurumu(secilenOyun.id);
+    durumSec.addEventListener('change', () => {
+      if (durumSec.value === '') {
+        kutuphanedenCikar(secilenOyun.id);
+        mesajGoster('Oyun kütüphanenden çıkarıldı.');
+      } else {
+        durumuKaydet(secilenOyun.id, durumSec.value);
+        mesajGoster(`Kütüphaneye kaydedildi: ${DURUM_METINLERI[durumSec.value]}`);
+      }
+    });
+  }
+
+  const yildizKutu = document.getElementById('yildizlar');
+  const puanBilgi = document.getElementById('puan-bilgi');
+  if (yildizKutu && puanBilgi) {
+    const yildizlar = yildizKutu.querySelectorAll('.yildiz');
+    const cikmadi = secilenOyun.puan === 'Henüz Çıkmadı';
+    if (cikmadi) yildizKutu.classList.add('pasif');
+
+    function yildizlariGuncelle() {
+      const p = kullaniciPuani(secilenOyun.id);
+      yildizlar.forEach(y => y.classList.toggle('dolu', Number(y.dataset.puan) <= p));
+      if (cikmadi) puanBilgi.textContent = 'Çıkmamış oyun puanlanamaz.';
+      else puanBilgi.textContent = p ? `${p} / 5` : 'Henüz puanlamadın';
+    }
+
+    yildizKutu.addEventListener('click', e => {
+      const y = e.target.closest('.yildiz');
+      if (!y || cikmadi) return;
+      const p = Number(y.dataset.puan);
+      if (kullaniciPuani(secilenOyun.id) === p) {
+        puanKaldir(secilenOyun.id);
+        mesajGoster('Puanın kaldırıldı.');
+      } else {
+        puanVer(secilenOyun.id, p);
+        mesajGoster(`Puanın kaydedildi: ${p} / 5`);
+      }
+      yildizlariGuncelle();
+    });
+
+    yildizlariGuncelle();
+  }
+
+  const silBtn = document.getElementById('sil-btn');
+  if (silBtn && secilenOyun.ozel) {
+    silBtn.hidden = false;
+    silBtn.addEventListener('click', () => {
+      if (!confirm(`"${secilenOyun.isim}" siteden tamamen silinsin mi?`)) return;
+      ozelOyunuSil(secilenOyun.id);
+      window.location.href = 'oyunlar.html';
+    });
+  }
+
+  if (favoriBtn) {
+    const favoriBtnGuncelle = () => {
+      const favori = favorideMi(secilenOyun.id);
+      favoriBtn.textContent = favori ? '★ Favorilerden Çıkar' : '☆ Favorilere Ekle';
+      favoriBtn.classList.toggle('aktif', favori);
+    };
+    favoriBtnGuncelle();
+    favoriBtn.addEventListener('click', () => {
+      const eklendi = favoriDegistir(secilenOyun.id);
+      favoriBtnGuncelle();
+      mesajGoster(eklendi ? 'Profilindeki favorilere eklendi.' : 'Profilindeki favorilerden çıkarıldı.');
+    });
+  }
+}
+
+function profiliGuncelle() {
+  const favoriHedef = document.getElementById('favori-oyunlar');
+  if (!favoriHedef) return;
+
+  const kutuphane = kutuphaneOyunlari();
+  const sayi = durum => kutuphane.filter(o => o.durum === durum).length;
+  const puanlilar = tumOyunlar.map(o => kullaniciPuani(o.id)).filter(p => p > 0);
+  const ortalama = puanlilar.length
+    ? (puanlilar.reduce((t, p) => t + p, 0) / puanlilar.length).toFixed(1)
+    : '0';
+
+  const yaz = (id, deger) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = deger;
+  };
+  yaz('stat-toplam', kutuphane.length);
+  yaz('stat-tamamlandi', sayi('tamamlandi'));
+  yaz('stat-oynaniyor', sayi('oynaniyor'));
+  yaz('stat-ortalama', `${ortalama} ★`);
+
+  const favoriler = favorileriOku()
+    .map(id => tumOyunlar.find(o => o.id === id))
+    .filter(Boolean);
+
+  if (favoriler.length === 0) {
+    favoriHedef.innerHTML = '<p class="bos-mesaj">Henüz favori oyunun yok. Bir oyunun sayfasından favorilere ekleyebilirsin.</p>';
+    return;
+  }
+  kartlariOlustur(favoriler, 'favori-oyunlar', 'favori');
+}
+
+function profilFavoriButonunuKur() {
+  const hedef = document.getElementById('favori-oyunlar');
+  if (!hedef) return;
+  hedef.addEventListener('click', e => {
+    const btn = e.target.closest('.cikar-btn');
+    if (!btn) return;
+    favoriDegistir(btn.dataset.id);
+    profiliGuncelle();
+  });
+}
+
+function kapagiKucult(dosya) {
+  return new Promise((coz, reddet) => {
+    const okuyucu = new FileReader();
+    okuyucu.onerror = reddet;
+    okuyucu.onload = () => {
+      const resim = new Image();
+      resim.onerror = reddet;
+      resim.onload = () => {
+        const w = 340, h = 460;
+        const tuval = document.createElement('canvas');
+        tuval.width = w;
+        tuval.height = h;
+        const oran = Math.max(w / resim.width, h / resim.height);
+        const cw = resim.width * oran;
+        const ch = resim.height * oran;
+        tuval.getContext('2d').drawImage(resim, (w - cw) / 2, (h - ch) / 2, cw, ch);
+        coz(tuval.toDataURL('image/jpeg', 0.8));
+      };
+      resim.src = okuyucu.result;
+    };
+    okuyucu.readAsDataURL(dosya);
+  });
+}
+
+function oyunEklemeFormunuKur() {
+  const form = document.getElementById('oyun-ekle-formu');
+  if (!form) return;
+
+  const dosyaInput = document.getElementById('f-kapak');
+  const onizleme = document.getElementById('kapak-onizleme');
+  const mesaj = document.getElementById('form-mesaj');
+  let kapakVeri = '';
+
+  dosyaInput.addEventListener('change', () => {
+    const dosya = dosyaInput.files[0];
+    kapakVeri = '';
+    onizleme.style.display = 'none';
+    if (!dosya) return;
+    if (!dosya.type.startsWith('image/')) {
+      mesaj.textContent = 'Lütfen bir resim dosyası seç.';
+      dosyaInput.value = '';
+      return;
+    }
+    kapagiKucult(dosya)
+      .then(veri => {
+        kapakVeri = veri;
+        onizleme.src = veri;
+        onizleme.style.display = 'block';
+        mesaj.textContent = '';
+      })
+      .catch(() => { mesaj.textContent = 'Resim okunamadı, başka bir dosya dene.'; });
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+
+    const isim = document.getElementById('f-isim').value.trim();
+    const yil = parseInt(document.getElementById('f-yil').value, 10);
+    const gelistirici = document.getElementById('f-gelistirici').value.trim();
+    const tur = document.getElementById('f-tur').value.trim();
+    const aciklama = document.getElementById('f-aciklama').value.trim();
+    const durum = document.getElementById('f-durum').value;
+
+    if (!isim || !gelistirici || !tur) {
+      mesaj.textContent = 'Oyun adı, geliştirici ve tür boş bırakılamaz.';
+      return;
+    }
+    if (isNaN(yil) || yil < 1970 || yil > 2100) {
+      mesaj.textContent = 'Çıkış yılı 1970 ile 2100 arasında olmalı.';
+      return;
+    }
+    if (tumOyunlar.some(o => normalize(o.isim) === normalize(isim))) {
+      mesaj.textContent = 'Bu isimde bir oyun zaten sitede var.';
+      return;
+    }
+
+    const oyun = {
+      id: 'ozel-' + Date.now(),
+      isim: isim,
+      kapak: kapakVeri || VARSAYILAN_KAPAK,
+      puan: 'Puanlanmadı',
+      detay: `${yil} - ${gelistirici}`,
+      yil: yil,
+      gelistirici: gelistirici,
+      tur: tur,
+      aciklama: aciklama || 'Bu oyun için açıklama eklenmemiş.'
+    };
+
+    const liste = ozelOyunlariOku();
+    liste.push(oyun);
+    if (!depoYaz(OZEL_OYUN_ANAHTAR, liste)) {
+      mesaj.textContent = 'Oyun kaydedilemedi. Tarayıcı depolaması dolu olabilir, daha küçük bir kapak dene.';
+      return;
+    }
+    if (durum) durumuKaydet(oyun.id, durum);
+
+    window.location.href = 'game.html?id=' + oyun.id;
+  });
 }
 
 function normalize(metin) {
@@ -284,6 +655,8 @@ let aktifDurum = 'hepsi';
 let aktifSiralama = 'puan-yuksek';
 
 function puanSayiya(oyun) {
+  const kullanici = kullaniciPuani(oyun.id);
+  if (kullanici) return kullanici;
   const sayi = parseFloat(oyun.puan);
   return isNaN(sayi) ? -1 : sayi; 
 }
@@ -305,15 +678,17 @@ function kutuphaneyiGuncelle() {
   const hedef = document.getElementById('kutuphane-izgara');
   if (!hedef) return;
 
-  let liste = tumOyunlar
-    .filter(o => o.durum)
+  let liste = kutuphaneOyunlari()
     .filter(o => aktifDurum === 'hepsi' || o.durum === aktifDurum)
     .filter(o => oyunEslesiyorMu(o, aramaMetni));
 
   liste = oyunlariSirala(liste, aktifSiralama);
 
   if (liste.length === 0) {
-    hedef.innerHTML = '<p class="bos-mesaj">Aramanızla eşleşen oyun bulunamadı.</p>';
+    const bosMu = kutuphaneOyunlari().length === 0;
+    hedef.innerHTML = bosMu
+      ? '<p class="bos-mesaj">Kütüphanen boş. <a href="oyunlar.html">Oyunlar</a> sayfasından bir oyun seçip ekleyebilirsin.</p>'
+      : '<p class="bos-mesaj">Aramanızla eşleşen oyun bulunamadı.</p>';
     return;
   }
   kartlariOlustur(liste, 'kutuphane-izgara', 'kutuphane');
@@ -330,6 +705,13 @@ function kutuphaneFiltreleriniKur() {
       aktifDurum = btn.dataset.durum;
       kutuphaneyiGuncelle();
     });
+  });
+
+  document.getElementById('kutuphane-izgara').addEventListener('click', e => {
+    const btn = e.target.closest('.cikar-btn');
+    if (!btn) return;
+    kutuphanedenCikar(btn.dataset.id);
+    kutuphaneyiGuncelle();
   });
 
   const siralamaSec = document.getElementById('siralama');
@@ -411,8 +793,8 @@ function aramaKutusunuKur() {
         satir.href = `game.html?id=${oyun.id}`;
         satir.className = 'arama-satir';
         satir.innerHTML = `
-          <img src="${oyun.kapak}" alt="">
-          <span>${oyun.isim}<small>${oyun.yil} · ${oyun.tur}</small></span>
+          <img src="${kacis(oyun.kapak)}" alt="">
+          <span>${kacis(oyun.isim)}<small>${oyun.yil} · ${kacis(oyun.tur)}</small></span>
         `;
         kutu.appendChild(satir);
       });
@@ -440,7 +822,6 @@ function aramaKutusunuKur() {
 document.addEventListener('DOMContentLoaded', () => {
   kartlariOlustur(populerOyunlar, 'populer-oyunlar', 'genel');
   kartlariOlustur(beklenenOyunlar, 'beklenen-oyunlar', 'genel');
-  kartlariOlustur(favoriOyunlar, 'favori-oyunlar', 'genel');
 
   kutuphaneFiltreleriniKur();
   kutuphaneyiGuncelle();
@@ -448,4 +829,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   aramaKutusunuKur();
   detaySayfasiniYukle();
+
+  oyunEklemeFormunuKur();
+  profilFavoriButonunuKur();
+  profiliGuncelle();
 });
