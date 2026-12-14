@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hesap Oluştur - Oyunlog</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="header-sol">
+    <h1>Oyunlog</h1>
+    <a href="index.html">Ana Sayfa</a>
+    <a href="oyunlar.html">Oyunlar</a>
+    <a href="liste.html">Listem</a>
+  </div>
+
+  <div class="header-orta">
+    <form action="oyunlar.html" method="GET" class="arama-formu">
+      <input type="text" placeholder="Oyun ara..." name="q" class="arama-input">
+      <button type="submit" class="arama-btn">Ara</button>
+    </form>
+  </div>
+
+  <div class="header-sag">
+    <a href="oyun-ekle.html" class="btn-ekle">+ Oyun Ekle</a>
+    <a href="giris.html" class="btn-giris">Giriş Yap</a>
+    <a href="kayit.html" class="btn-kayit">Hesap Oluştur</a>
+  </div>
+</header>
+
+<div class="icerik">
+  <h2>Hesap Oluştur</h2>
+  <p class="oyun-meta">Hesabın sadece bu tarayıcıda saklanır.</p>
+
+  <form id="kayit-formu" class="ekle-formu" novalidate>
+    <label for="k-ad">Kullanıcı Adı *</label>
+    <input type="text" id="k-ad" class="form-input" maxlength="20" autocomplete="username" required>
+
+    <label for="k-eposta">E-posta *</label>
+    <input type="email" id="k-eposta" class="form-input" maxlength="80" autocomplete="email" required>
+
+    <label for="k-bio">Hakkında (isteğe bağlı)</label>
+    <input type="text" id="k-bio" class="form-input" maxlength="120">
+
+    <label for="k-sifre">Şifre *</label>
+    <input type="password" id="k-sifre" class="form-input" minlength="6" autocomplete="new-password" required>
+
+    <label for="k-sifre2">Şifre Tekrar *</label>
+    <input type="password" id="k-sifre2" class="form-input" minlength="6" autocomplete="new-password" required>
+
+    <p id="form-mesaj" class="form-mesaj"></p>
+    <button type="submit" class="btn-kaydet">Hesap Oluştur</button>
+    <p class="auth-alt">Zaten hesabın var mı? <a href="giris.html">Giriş Yap</a></p>
+  </form>
+</div>
+
+<footer>
+  Oyunlog
+</footer>
+
+<script src="auth.js"></script>
+</body>
+</html>

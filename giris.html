@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giriş Yap - Oyunlog</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="header-sol">
+    <h1>Oyunlog</h1>
+    <a href="index.html">Ana Sayfa</a>
+    <a href="oyunlar.html">Oyunlar</a>
+    <a href="liste.html">Listem</a>
+  </div>
+
+  <div class="header-orta">
+    <form action="oyunlar.html" method="GET" class="arama-formu">
+      <input type="text" placeholder="Oyun ara..." name="q" class="arama-input">
+      <button type="submit" class="arama-btn">Ara</button>
+    </form>
+  </div>
+
+  <div class="header-sag">
+    <a href="oyun-ekle.html" class="btn-ekle">+ Oyun Ekle</a>
+    <a href="giris.html" class="btn-giris">Giriş Yap</a>
+    <a href="kayit.html" class="btn-kayit">Hesap Oluştur</a>
+  </div>
+</header>
+
+<div class="icerik">
+  <h2>Giriş Yap</h2>
+
+  <form id="giris-formu" class="ekle-formu" novalidate>
+    <label for="g-girdi">Kullanıcı Adı veya E-posta</label>
+    <input type="text" id="g-girdi" class="form-input" autocomplete="username" required>
+
+    <label for="g-sifre">Şifre</label>
+    <input type="password" id="g-sifre" class="form-input" autocomplete="current-password" required>
+
+    <p id="form-mesaj" class="form-mesaj"></p>
+    <button type="submit" class="btn-kaydet">Giriş Yap</button>
+    <p class="auth-alt">Hesabın yok mu? <a href="kayit.html">Hesap Oluştur</a></p>
+  </form>
+</div>
+
+<footer>
+  Oyunlog
+</footer>
+
+<script src="auth.js"></script>
+</body>
+</html>

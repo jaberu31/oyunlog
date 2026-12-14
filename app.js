@@ -176,9 +176,10 @@ const tumOyunlar = [
 ];
 
 
-const KUTUPHANE_ANAHTAR = 'oyunlog_kutuphane';
-const FAVORI_ANAHTAR = 'oyunlog_favoriler';
-const PUAN_ANAHTAR = 'oyunlog_puanlar';
+const KUTUPHANE_TABAN = 'oyunlog_kutuphane';
+const FAVORI_TABAN = 'oyunlog_favoriler';
+const PUAN_TABAN = 'oyunlog_puanlar';
+const ESKI_VERI_BAYRAGI = 'oyunlog_eski_veri_tasindi';
 const DURUM_METINLERI = {
   tamamlandi: 'Tamamlandı',
   oynaniyor: 'Oynanıyor',
@@ -204,14 +205,38 @@ function depoYaz(anahtar, veri) {
   }
 }
 
-function kutuphaneyiOku() {
-  let kutuphane = depoOku(KUTUPHANE_ANAHTAR);
-  if (!kutuphane || typeof kutuphane !== 'object' || Array.isArray(kutuphane)) {
-    kutuphane = {};
-    tumOyunlar.forEach(o => { if (o.durum) kutuphane[o.id] = o.durum; });
-    depoYaz(KUTUPHANE_ANAHTAR, kutuphane);
+function aktifKullaniciAdi() {
+  const kullanici = window.Auth ? window.Auth.aktifKullanici() : null;
+  return kullanici ? kullanici.ad.toLowerCase() : null;
+}
+
+function kullaniciAnahtari(taban) {
+  const ad = aktifKullaniciAdi();
+  return ad ? `${taban}:${ad}` : null;
+}
+
+function eskiVeriyiTasi() {
+  const ad = aktifKullaniciAdi();
+  if (!ad) return;
+  try {
+    if (localStorage.getItem(ESKI_VERI_BAYRAGI)) return;
+    [KUTUPHANE_TABAN, FAVORI_TABAN, PUAN_TABAN].forEach(taban => {
+      const eski = localStorage.getItem(taban);
+      if (eski !== null && localStorage.getItem(`${taban}:${ad}`) === null) {
+        localStorage.setItem(`${taban}:${ad}`, eski);
+      }
+    });
+    localStorage.setItem(ESKI_VERI_BAYRAGI, ad);
+  } catch (e) {
+    console.warn('Eski veri taşınamadı:', e);
   }
-  return kutuphane;
+}
+
+function kutuphaneyiOku() {
+  const anahtar = kullaniciAnahtari(KUTUPHANE_TABAN);
+  if (!anahtar) return {};
+  const kutuphane = depoOku(anahtar);
+  return kutuphane && typeof kutuphane === 'object' && !Array.isArray(kutuphane) ? kutuphane : {};
 }
 
 function oyunDurumu(id) {
@@ -219,15 +244,19 @@ function oyunDurumu(id) {
 }
 
 function durumuKaydet(id, durum) {
+  const anahtar = kullaniciAnahtari(KUTUPHANE_TABAN);
+  if (!anahtar) return;
   const kutuphane = kutuphaneyiOku();
   kutuphane[id] = durum;
-  depoYaz(KUTUPHANE_ANAHTAR, kutuphane);
+  depoYaz(anahtar, kutuphane);
 }
 
 function kutuphanedenCikar(id) {
+  const anahtar = kullaniciAnahtari(KUTUPHANE_TABAN);
+  if (!anahtar) return;
   const kutuphane = kutuphaneyiOku();
   delete kutuphane[id];
-  depoYaz(KUTUPHANE_ANAHTAR, kutuphane);
+  depoYaz(anahtar, kutuphane);
 }
 
 function kutuphaneOyunlari() {
@@ -238,7 +267,9 @@ function kutuphaneOyunlari() {
 }
 
 function puanlariOku() {
-  const puanlar = depoOku(PUAN_ANAHTAR);
+  const anahtar = kullaniciAnahtari(PUAN_TABAN);
+  if (!anahtar) return {};
+  const puanlar = depoOku(anahtar);
   return puanlar && typeof puanlar === 'object' && !Array.isArray(puanlar) ? puanlar : {};
 }
 
@@ -248,24 +279,26 @@ function kullaniciPuani(id) {
 }
 
 function puanVer(id, puan) {
+  const anahtar = kullaniciAnahtari(PUAN_TABAN);
+  if (!anahtar) return;
   const puanlar = puanlariOku();
   puanlar[id] = puan;
-  depoYaz(PUAN_ANAHTAR, puanlar);
+  depoYaz(anahtar, puanlar);
 }
 
 function puanKaldir(id) {
+  const anahtar = kullaniciAnahtari(PUAN_TABAN);
+  if (!anahtar) return;
   const puanlar = puanlariOku();
   delete puanlar[id];
-  depoYaz(PUAN_ANAHTAR, puanlar);
+  depoYaz(anahtar, puanlar);
 }
 
 function favorileriOku() {
-  let favoriler = depoOku(FAVORI_ANAHTAR);
-  if (!Array.isArray(favoriler)) {
-    favoriler = ["yakuza0", "p3r", "nier"];
-    depoYaz(FAVORI_ANAHTAR, favoriler);
-  }
-  return favoriler;
+  const anahtar = kullaniciAnahtari(FAVORI_TABAN);
+  if (!anahtar) return [];
+  const favoriler = depoOku(anahtar);
+  return Array.isArray(favoriler) ? favoriler : [];
 }
 
 function favorideMi(id) {
@@ -273,13 +306,15 @@ function favorideMi(id) {
 }
 
 function favoriDegistir(id) {
+  const anahtar = kullaniciAnahtari(FAVORI_TABAN);
+  if (!anahtar) return false;
   let favoriler = favorileriOku();
   if (favoriler.includes(id)) {
     favoriler = favoriler.filter(f => f !== id);
   } else {
     favoriler.push(id);
   }
-  depoYaz(FAVORI_ANAHTAR, favoriler);
+  depoYaz(anahtar, favoriler);
   return favoriler.includes(id);
 }
 
@@ -311,7 +346,8 @@ function ozelOyunuSil(id) {
   depoYaz(OZEL_OYUN_ANAHTAR, ozelOyunlariOku().filter(o => o.id !== id));
   kutuphanedenCikar(id);
   puanKaldir(id);
-  depoYaz(FAVORI_ANAHTAR, favorileriOku().filter(f => f !== id));
+  const favoriAnahtar = kullaniciAnahtari(FAVORI_TABAN);
+  if (favoriAnahtar) depoYaz(favoriAnahtar, favorileriOku().filter(f => f !== id));
 }
 
 
@@ -329,7 +365,7 @@ ozelOyunlariOku().forEach(o => {
   });
 });
 
-const populerOyunlar = tumOyunlar.filter(o => ["gta5", "rdr2", "elden-ring", "botw", "hollow-knight", "gow", "portal2", "cyberpunk2077", "spiderman"].includes(o.id));
+const populerOyunlar = tumOyunlar.filter(o => ["gta5", "rdr2", "elden-ring", "botw", "hollow-knight", "gow", "portal2", "cyberpunk2077"].includes(o.id));
 const beklenenOyunlar = tumOyunlar.filter(o => ["gta6", "metro2039", "re-veronica"].includes(o.id));
 
 function puanGoster(oyun) {
@@ -418,6 +454,14 @@ function detaySayfasiniYukle() {
     metaEl.innerHTML = `<strong>Çıkış Yılı:</strong> ${secilenOyun.yil} | <strong>Geliştirici:</strong> ${kacis(secilenOyun.gelistirici)} | <strong>Tür:</strong> ${kacis(secilenOyun.tur)}`;
   }
 
+  const girisYapildi = !!aktifKullaniciAdi();
+  if (!girisYapildi) {
+    const aksiyonKutusu = document.querySelector('.kullanici-aksiyonlari');
+    if (aksiyonKutusu) {
+      aksiyonKutusu.innerHTML = '<p class="aksiyon-mesaj">Kütüphane, puan ve favori için <a href="giris.html">giriş yap</a> ya da <a href="kayit.html">hesap oluştur</a>.</p>';
+    }
+  }
+
   const durumSec = document.getElementById('durum-sec');
   const mesajEl = document.getElementById('aksiyon-mesaj');
   const favoriBtn = document.getElementById('favori-btn');
@@ -471,7 +515,9 @@ function detaySayfasiniYukle() {
   }
 
   const silBtn = document.getElementById('sil-btn');
-  if (silBtn && secilenOyun.ozel) {
+  const silebilir = secilenOyun.ozel && girisYapildi &&
+    (!secilenOyun.ekleyen || secilenOyun.ekleyen === aktifKullaniciAdi());
+  if (silBtn && silebilir) {
     silBtn.hidden = false;
     silBtn.addEventListener('click', () => {
       if (!confirm(`"${secilenOyun.isim}" siteden tamamen silinsin mi?`)) return;
@@ -514,6 +560,11 @@ function profiliGuncelle() {
   yaz('stat-tamamlandi', sayi('tamamlandi'));
   yaz('stat-oynaniyor', sayi('oynaniyor'));
   yaz('stat-ortalama', `${ortalama} ★`);
+
+  if (!aktifKullaniciAdi()) {
+    favoriHedef.innerHTML = '<p class="bos-mesaj">Profilini ve favorilerini görmek için <a href="giris.html">giriş yap</a> ya da <a href="kayit.html">hesap oluştur</a>.</p>';
+    return;
+  }
 
   const favoriler = favorileriOku()
     .map(id => tumOyunlar.find(o => o.id === id))
@@ -564,6 +615,15 @@ function kapagiKucult(dosya) {
 function oyunEklemeFormunuKur() {
   const form = document.getElementById('oyun-ekle-formu');
   if (!form) return;
+
+  if (!aktifKullaniciAdi()) {
+    form.hidden = true;
+    const uyari = document.createElement('p');
+    uyari.className = 'bos-mesaj';
+    uyari.innerHTML = 'Oyun eklemek için <a href="giris.html">giriş yap</a> ya da <a href="kayit.html">hesap oluştur</a>.';
+    form.parentNode.insertBefore(uyari, form);
+    return;
+  }
 
   const dosyaInput = document.getElementById('f-kapak');
   const onizleme = document.getElementById('kapak-onizleme');
@@ -622,7 +682,8 @@ function oyunEklemeFormunuKur() {
       yil: yil,
       gelistirici: gelistirici,
       tur: tur,
-      aciklama: aciklama || 'Bu oyun için açıklama eklenmemiş.'
+      aciklama: aciklama || 'Bu oyun için açıklama eklenmemiş.',
+      ekleyen: aktifKullaniciAdi()
     };
 
     const liste = ozelOyunlariOku();
@@ -677,6 +738,11 @@ function oyunlariSirala(liste, tur) {
 function kutuphaneyiGuncelle() {
   const hedef = document.getElementById('kutuphane-izgara');
   if (!hedef) return;
+
+  if (!aktifKullaniciAdi()) {
+    hedef.innerHTML = '<p class="bos-mesaj">Kütüphaneni görmek için <a href="giris.html">giriş yap</a> ya da <a href="kayit.html">hesap oluştur</a>.</p>';
+    return;
+  }
 
   let liste = kutuphaneOyunlari()
     .filter(o => aktifDurum === 'hepsi' || o.durum === aktifDurum)
@@ -820,6 +886,8 @@ function aramaKutusunuKur() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  eskiVeriyiTasi();
+
   kartlariOlustur(populerOyunlar, 'populer-oyunlar', 'genel');
   kartlariOlustur(beklenenOyunlar, 'beklenen-oyunlar', 'genel');
 

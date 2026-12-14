@@ -1,4 +1,13 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
 body {
   background-color: #1b1d24;
@@ -109,7 +118,8 @@ header a {
 }
 
 .icerik {
-  width: 900px;
+  width: 100%;
+  max-width: 940px;
   margin: 0 auto;
   padding: 20px;
 }
@@ -130,8 +140,11 @@ h2 {
 }
 
 .oyun img {
-  width: 170px;
-  height: 230px;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 170 / 230;
+  object-fit: cover;
   background-color: #4a5d8f;
 }
 
@@ -584,4 +597,209 @@ footer {
 .puan-bilgi {
   font-size: 13px;
   color: #8a8f9d;
+}
+
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.arama-input,
+.arama-btn,
+.form-input {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+textarea.form-input {
+  resize: vertical;
+}
+
+img {
+  max-width: 100%;
+}
+
+.kutuphane-izgara {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.bos-mesaj {
+  width: 100%;
+}
+
+.kullanici-ad {
+  font-weight: bold;
+  margin-right: 0 !important;
+}
+
+.btn-cikis {
+  padding: 6px 12px;
+  background: transparent;
+  color: #ef9a9a;
+  border: 1px solid #ef9a9a;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-cikis:hover {
+  background-color: #ef9a9a;
+  color: #12141a;
+}
+
+.form-mesaj.basarili {
+  color: #a5d6a7;
+}
+
+.btn-kaydet:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth-alt {
+  margin: 15px 0 0 0;
+  font-size: 14px;
+  color: #8a8f9d;
+}
+
+@media (max-width: 900px) {
+  header {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    padding: 12px 20px;
+  }
+
+  .header-orta {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .header-sag {
+    flex-wrap: wrap;
+  }
+
+  .icerik {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 10px 12px;
+  }
+
+  .header-sol {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    width: 100%;
+  }
+
+  .header-sol h1 {
+    width: 100%;
+    font-size: 20px;
+    margin: 0 0 4px 0;
+  }
+
+  .header-sag {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .icerik {
+    padding: 12px;
+  }
+
+  .kutuphane-izgara {
+    justify-content: center;
+  }
+
+  .oyun {
+    width: calc(50% - 12px);
+    margin: 6px;
+    padding: 8px;
+  }
+
+  .filtre-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .kategori-tablar {
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    flex: 1 1 auto;
+    padding: 10px 12px;
+  }
+
+  .siralama-kutusu {
+    justify-content: space-between;
+  }
+
+  .siralama-kutusu .sirala-select {
+    flex: 1;
+  }
+
+  .profil-kart {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .istatistik-kapsayici {
+    flex-wrap: wrap;
+  }
+
+  .istatistik-kutu {
+    flex: 1 1 calc(50% - 15px);
+  }
+
+  .oyun-detay-kapsayici {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .detay-sol {
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .detay-sag {
+    width: 100%;
+  }
+
+  .yildiz {
+    font-size: 34px;
+  }
+
+  .ekle-formu {
+    max-width: none;
+  }
+
+  .btn-kaydet,
+  .btn-cikis {
+    padding: 10px 16px;
+  }
+}
+
+.profil-harf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 2px solid #9a8cff;
+  background-color: #333742;
+  color: #9a8cff;
+  font-size: 36px;
+  font-weight: bold;
 }

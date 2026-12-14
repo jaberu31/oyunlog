@@ -2,10 +2,11 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Profilim - Oyunlog</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-giris-gerekli>
 
 <header>
   <div class="header-sol">
@@ -13,7 +14,6 @@
     <a href="index.html">Ana Sayfa</a>
     <a href="oyunlar.html">Oyunlar</a>
     <a href="liste.html">Listem</a>
-    <a href="profil.html">Profil</a>
   </div>
 
   <div class="header-orta">
@@ -25,8 +25,8 @@
 
   <div class="header-sag">
     <a href="oyun-ekle.html" class="btn-ekle">+ Oyun Ekle</a>
-    <a href="#" class="btn-giris">Giriş Yap</a>
-    <a href="#" class="btn-kayit">Hesap Oluştur</a>
+    <a href="giris.html" class="btn-giris">Giriş Yap</a>
+    <a href="kayit.html" class="btn-kayit">Hesap Oluştur</a>
   </div>
 </header>
 
@@ -34,12 +34,12 @@
   
   <div class="profil-kart">
     <div class="profil-avatar">
-      <img src="img/pfp.jpg" alt="Profil Resmi">
+      <span id="profil-harf" class="profil-harf"></span>
     </div>
     <div class="profil-detay">
-      <h2>jaberu</h2>
-      <p class="profil-bio">Ankara Üniversitesi Bilgisayar Mühendisliği Öğrencisi</p>
-      <span class="profil-kayit-tarihi">Üyelik Tarihi: Eylül 2026</span>
+      <h2 id="profil-ad"></h2>
+      <p id="profil-bio" class="profil-bio" hidden></p>
+      <span id="profil-uyelik" class="profil-kayit-tarihi"></span>
     </div>
   </div>
 
@@ -72,6 +72,7 @@
   Oyunlog
 </footer>
 
+<script src="auth.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

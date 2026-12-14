@@ -5,18 +5,23 @@ Oyunlog, oyunları keşfetmek ve kendi oyun kütüphaneni takip etmek için haz�
 ## Kullanılan Teknolojiler
 
 - HTML5
-- CSS3 
-- JavaScript 
+- CSS3 (Flexbox, medya sorguları)
+- JavaScript (DOM, localStorage)
 
 ## Dosya Yapısı
 
 ```
 ├── index.html     # Ana sayfa (popüler ve en çok beklenen oyunlar)
+├── oyunlar.html   # Tüm oyunlar ve arama sonuçları
 ├── liste.html     # Kullanıcının oyun kütüphanesi
 ├── profil.html    # Kullanıcı profili ve favori oyunlar
 ├── game.html      # Oyun detay şablonu (tek sayfa, tüm oyunlar için)
+├── oyun-ekle.html # Yeni oyun ekleme formu
+├── giris.html     # Giriş sayfası
+├── kayit.html     # Hesap oluşturma sayfası
 ├── style.css      # Tüm sayfaların ortak stil dosyası
 ├── app.js         # Oyun verileri ve dinamik içerik kodları
+├── auth.js        # Hesap oluşturma, giriş ve çıkış işlemleri
 └── img/           # Oyun kapak görselleri ve profil resmi
 ```
 
@@ -52,11 +57,30 @@ Oyunlog, oyunları keşfetmek ve kendi oyun kütüphaneni takip etmek için haz�
 - Detay sayfasında kütüphane durumu menüsü oyunun gerçek durumuna göre seçili geliyor, geçersiz id için "Oyun bulunamadı" mesajı gösteriliyor.
 - Profil sayfasındaki favori oyunlar artık veriden dinamik olarak basılıyor ve detay sayfasına bağlanıyor.
 
+### Hafta 6 - Anlık Arama ve Filtreleme
+- Üst bardaki arama kutusuna anlık arama eklendi, sonuçlar yazarken açılır listede gösteriliyor.
+- `oyunlar.html` sayfasında arama (`?q=`) değerine göre oyunlar filtreleniyor.
+
+### Hafta 7 - localStorage ile Kullanıcı Listesi
+- Oyunlar `localStorage` ile kullanıcının kütüphanesine ekleniyor, durumu değiştiriliyor ve çıkarılıyor.
+- Detay sayfasına puanlama ve favorilere ekleme özellikleri eklendi.
+- `oyun-ekle.html` ile yeni oyun eklenebiliyor, eklenen oyun tarayıcıda saklanıyor.
+- Profil istatistikleri (toplam oyun, tamamlanan, oynanan, ortalama puan) kütüphane verisinden hesaplanıyor.
+
+### Hafta 8 - Mobil Uyumluluk, Flexbox ve Tarayıcı Testleri
+- Tüm sayfalara `viewport` meta etiketi eklendi.
+- `.icerik` sabit 900px genişlikten esnek genişliğe (`max-width`) geçirildi, `box-sizing: border-box` ile taşmalar giderildi.
+- Üst bar Flexbox ile yeniden düzenlendi: dar ekranlarda arama kutusu alt satıra geçiyor, menü bağlantıları ve butonlar alt alta sarılıyor.
+- Oyun kartları Flexbox ızgarasına alındı, kapak görselleri `aspect-ratio` ile oranını koruyor ve telefonda satır başına 2 kart gösteriliyor.
+- Kütüphane sekmeleri ve sıralama menüsü, profil kartı, istatistik kutuları ve oyun detay sayfası 900px ve 600px kırılma noktalarında mobil düzene uyarlandı.
+- Dokunmatik ekranlar için yıldız ve buton boyutları büyütüldü.
+- Tarayıcı farklarını azaltmak için form elemanlarında `appearance` sıfırlaması, `font-family: inherit` ve `text-size-adjust` eklendi.
+- Ek özellik: kütüphane, favoriler ve puanlar hesaba özel hale getirildi. `localStorage` anahtarları kullanıcı adına göre tutuluyor (`oyunlog_kutuphane:kullanici` gibi), giriş yapılmadan liste, profil, oyun ekleme ve oyun detayındaki kütüphane/puan/favori işlemleri kapalı. Siteye eklenen oyunlar ortak kalıyor ve yalnızca ekleyen kullanıcı silebiliyor.
+- Üst menüden "Profil" bağlantısı kaldırıldı, profile giriş yapınca görünen kullanıcı adından ulaşılıyor. Giriş yapmadan `liste.html`, `profil.html` ve `oyun-ekle.html` açılırsa kullanıcı `giris.html` sayfasına yönlendiriliyor ve giriş sonrası istediği sayfaya dönüyor. Profil resmi yerine kullanıcı adının ilk harfi gösteriliyor.
+- Ek özellik: `giris.html` ve `kayit.html` sayfaları ile hesap oluşturma, giriş ve çıkış eklendi. Kullanıcılar `localStorage` içinde tutuluyor, şifreler SHA-256 ile özetlenerek saklanıyor ve giriş yapınca üst bar kullanıcı adı ile "Çıkış Yap" butonuna dönüşüyor.
+
 ## Sonraki Adımlar
 
-- **Hafta 6:** Üst bardaki arama kutusuna anlık arama ve oyun filtreleme.
-- **Hafta 7:** `localStorage` ile kullanıcının oyun listesine ekleme/çıkarma ve profil istatistikleri.
-- **Hafta 8:** Mobil uyumluluk, Flexbox düzenlemeleri ve farklı tarayıcılarda test.
 - **Hafta 9:** Kod refactoring, GitHub Pages ile yayına alma, dokümantasyon ve sunum.
 
 ## Projeyi Çalıştırma
